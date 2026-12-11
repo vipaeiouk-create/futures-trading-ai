@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#101827">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://fapi.binance.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Futures Trading AI Agent V2.5</title>
+<style>
+:root{--bg:#0b1220;--panel:#131e30;--panel2:#1a2940;--text:#e8eef8;--muted:#9aabc2;--line:#2a3b55;--green:#24c78a;--red:#ff647c;--yellow:#f5c451;--blue:#64a8ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,"Noto Sans Myanmar",sans-serif}
+header{padding:17px 15px;background:#101b2c;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3}h1{font-size:20px;margin:0 0 5px}header p{margin:0;color:var(--muted);font-size:12px}
+main{max-width:980px;margin:auto;padding:13px;display:grid;gap:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}h2{font-size:16px;margin:0 0 12px}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:end}.field{flex:1;min-width:135px}label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}input,select,button{font:inherit;border-radius:9px;border:1px solid var(--line);padding:10px;background:var(--panel2);color:var(--text);width:100%;min-height:42px}button{background:#2468c9;border:0;font-weight:650;cursor:pointer;width:auto}button.secondary{background:#2b3c55}button.danger{background:#8d3345}button:disabled{opacity:.5;cursor:not-allowed}.row button{flex:1}.pill{font-size:11px;color:var(--muted);border:1px solid var(--line);padding:7px 9px;border-radius:20px}.status{font-size:13px;color:var(--yellow);line-height:1.6}.note{font-size:12px;color:var(--muted);line-height:1.65;margin:10px 0 0}.signal{font-size:21px;font-weight:800;padding:12px;border-radius:10px;text-align:center;background:#29364b}.long{color:var(--green);background:#12382f}.short{color:var(--red);background:#411f2a}.wait{color:var(--yellow)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}.kpi{background:var(--panel2);padding:10px;border-radius:10px;min-width:0}.kpi small{display:block;color:var(--muted);font-size:11px}.kpi strong{display:block;font-size:15px;overflow-wrap:anywhere;margin-top:4px}table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:9px 7px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--muted);font-weight:600}canvas{width:100%;height:220px;background:#0d1727;border-radius:10px}.good{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--yellow)}.hidden{display:none!important}.section-note{font-size:11px;color:var(--muted)}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}ul{padding-left:20px;line-height:1.8;font-size:13px}#lockScreen{min-height:100vh;display:grid;place-items:center;padding:18px}#lockPanel{max-width:440px;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:20px}#lockPanel button{width:100%;margin-top:12px}#lockMsg{color:var(--yellow);font-size:12px;margin-top:9px}.lockTop{max-width:980px;margin:8px auto 0;padding:0 13px;text-align:right}.lockTop button{font-size:12px;padding:7px 10px;min-height:34px}.mini{font-size:11px;color:var(--muted)}.scroll{overflow:auto}details summary{cursor:pointer;color:var(--blue);font-size:13px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.two{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div id="lockScreen"><div id="lockPanel">
+<h2>🔐 Futures Agent — Secure Lock</h2>
+<p class="note" id="lockIntro">ပထမဆုံးအသုံးပြုခြင်းဖြစ်ပါက Password အသစ်သတ်မှတ်ပါ။ အနည်းဆုံး ၁၂ လုံး သုံးပါ။</p>
+<label>Password / Passphrase</label><input id="pass1" type="password" autocomplete="current-password" minlength="12" placeholder="အနည်းဆုံး ၁၂ လုံး">
+<div id="confirmWrap"><label style="margin-top:10px">Password အတည်ပြုရန်</label><input id="pass2" type="password" autocomplete="new-password" placeholder="Password ထပ်ရိုက်ပါ"></div>
+<div id="lockMsg">Password မေ့ပါက Encrypted Journal ကို ပြန်ရယူနိုင်မည်မဟုတ်ပါ။</div>
+<button id="unlockBtn">Secure Setup / Unlock</button>
+<p class="note">Journal encryption: PBKDF2-SHA-256 + AES-GCM-256. HTTPS သို့မဟုတ် Secure Context လိုအပ်သည်။ Password မှန်ကန်ကြောင်း verifier ဖြင့် စစ်ဆေးသည်။</p>
+</div></div>
+<div id="appShell" hidden>
+<div class="lockTop"><button id="lockBtn" class="secondary">🔒 Lock App</button></div>
+<header><h1>🤖 Futures Trading AI Agent V2.5</h1><p>Binance USDⓈ-M Futures · Manual Execution Only · 1H Trend + 15M Entry · EMA 7/25/99 · RR 1:2</p></header>
+<main>
+<section class="card">
+<h2>၁။ Market Setup & Live Data Health</h2>
+<div class="row">
+<div class="field"><label>Trading Pair</label><select id="symbol"><option>BTCUSDT</option><option>ETHUSDT</option><option>BNBUSDT</option><option>SOLUSDT</option><option>XRPUSDT</option><option>DOGEUSDT</option><option>ADAUSDT</option><option>LINKUSDT</option></select></div>
+<div class="field"><label>Risk per trade (%) — Max 0.5%</label><input id="risk" type="number" min="0.1" max="0.5" step="0.1" value="0.5"></div>
+<div class="field"><label>Account balance (USDT)</label><input id="balance" type="number" min="1" step="1" value="1000"></div>
+</div>
+<div class="row" style="margin-top:10px">
+<div class="field"><label>Estimated round-trip fees (%)</label><input id="fees" type="number" min="0" max="1" step="0.01" value="0.10"></div>
+<div class="field"><label>Estimated round-trip slippage (%)</label><input id="slippage" type="number" min="0" max="1" step="0.01" value="0.04"></div>
+</div>
+<div class="row" style="margin-top:12px"><button id="analyze">Analyze Market</button><button id="refresh" class="secondary">Refresh</button><button id="watchBtn" class="secondary">▶ 24H Watch စတင်</button></div>
+<div class="status" id="status" style="margin-top:10px">စတင်ရန် Analyze Market ကိုနှိပ်ပါ။</div>
+<div class="grid">
+<div class="kpi"><small>Connection</small><strong id="connHealth">UNKNOWN</strong></div>
+<div class="kpi"><small>Market Data Age</small><strong id="dataAge">—</strong></div>
+<div class="kpi"><small>Last Successful Fetch</small><strong id="lastFetch">—</strong></div>
+<div class="kpi"><small>API Validation</small><strong id="apiHealth">NOT CHECKED</strong></div>
+</div>
+<div class="status" id="watchStatus" style="margin-top:10px">24H Watch ပိတ်ထားသည်။ Browser အသက်ဝင်နေချိန်တွင်သာ အလုပ်လုပ်နိုင်သည်။</div>
+<p class="note">LIVE MARKET ONLY — Binance USDⓈ-M Futures public API မှသာ data ရယူသည်။ News မသုံးပါ။ API Key/Secret မလိုပါ။ Order အလိုအလျောက် မတင်ပါ။ Internet ပြတ်လျှင် Signal ကို WAIT ပြောင်းပြီး Data အသစ်ရမှ ပြန်စစ်သည်။ Browser ပိတ်/Android က ရပ်ဆိုင်းထားချိန်တွင် 24H monitoring အာမမခံနိုင်ပါ။</p>
+</section>
+<section class="card">
+<h2>၂။ Market Analysis</h2>
+<div id="direction" class="signal wait">WAIT — DATA မရသေးပါ</div>
+<p class="note" id="summary">Fresh Live Data ရရှိပြီးမှ Analysis ပြပါမည်။</p>
+<div class="grid">
+<div class="kpi"><small>Last Price</small><strong id="price">—</strong></div>
+<div class="kpi"><small>1H Trend</small><strong id="trend">—</strong></div>
+<div class="kpi"><small>15M Setup</small><strong id="setup">—</strong></div>
+<div class="kpi"><small>Rule Checks</small><strong id="confidence">—</strong></div>
+</div>
+<div style="margin-top:12px"><canvas id="chart" width="900" height="240"></canvas></div>
+</section>
+<section class="card">
+<h2>၃။ Entry / Stop Loss / Take Profit & Risk</h2>
+<div class="grid">
+<div class="kpi"><small>Entry Reference</small><strong id="entry">—</strong></div>
+<div class="kpi"><small>Stop Loss</small><strong id="sl">—</strong></div>
+<div class="kpi"><small>TP1 (1R)</small><strong id="tp1">—</strong></div>
+<div class="kpi"><small>TP2 (2R)</small><strong id="tp2">—</strong></div>
+</div>
+<table style="margin-top:12px"><tbody>
+<tr><th>Risk Budget</th><td id="riskAmt">—</td></tr><tr><th>Estimated Position Notional</th><td id="size">—</td></tr>
+<tr><th>Estimated Quantity</th><td id="quantity">—</td></tr><tr><th>Stop Distance</th><td id="distance">—</td></tr>
+<tr><th>Cost Allowance</th><td id="costAllowance">—</td></tr><tr><th>Risk / Reward</th><td>1 : 2 (TP2)</td></tr>
+</tbody></table>
+<p class="note">Position size သည် ခန့်မှန်းချက်ဖြစ်သည်။ Fee/slippage ကို user ထည့်သည့် estimate အတိုင်းသာ တွက်သည်။ Funding, exchange quantity step/minimum, liquidation, partial fills မပါဝင်ပါ။ Binance Order Preview တွင် ထပ်စစ်ပါ။ Leverage ကို app က မရွေးပေးပါ။</p>
+</section>
+<section class="card">
+<h2>၄။ Indicator Confirmation</h2>
+<div class="scroll"><table><thead><tr><th>Indicator</th><th>1H</th><th>15M</th></tr></thead><tbody id="indicators"><tr><td colspan="3">Analysis ပြုလုပ်ပါ။</td></tr></tbody></table></div>
+</section>
+<section class="card">
+<h2>၅။ Support / Resistance & Futures Context</h2>
+<div class="grid">
+<div class="kpi"><small>15M Support Zone</small><strong id="support">—</strong></div><div class="kpi"><small>15M Resistance Zone</small><strong id="resistance">—</strong></div>
+<div class="kpi"><small>Funding Rate</small><strong id="funding">—</strong></div><div class="kpi"><small>Open Interest</small><strong id="oi">—</strong></div>
+</div><p class="note" id="srNote">နောက်ဆုံး closed 15M candles 60 ခု၏ High/Low မှ range ကိုတွက်သည်။ အတိအကျ swing-point algorithm မဟုတ်ပါ။</p>
+</section>
+<section class="card">
+<h2>၆။ Multi-Coin Futures Scanner</h2>
+<p class="note">Pair တစ်ခုချင်းစီကို public Futures API မှ စစ်ဆေးသည်။ Scanner သည် အချိန်အနည်းငယ်ကြာနိုင်ပြီး အောင်မြင်သော data မရလျှင် ERROR ပြမည်။</p>
+<div class="row"><button id="scanBtn">Scan All Watchlist</button><span class="pill" id="scanStatus">မစရသေးပါ</span></div>
+<div class="scroll" style="margin-top:10px"><table><thead><tr><th>Pair</th><th>1H Trend</th><th>15M Setup</th><th>Signal</th><th>Data</th></tr></thead><tbody id="scanRows"><tr><td colspan="5">Scan ကိုနှိပ်ပါ။</td></tr></tbody></table></div>
+</section>
+<section class="card">
+<h2>၇။ Encrypted Trade Journal & Performance Analyzer</h2>
+<div class="row">
+<div class="field"><label>ရလဒ်</label><select id="tradeResult"><option value="Win">အနိုင် (Win)</option><option value="Loss">အရှုံး (Loss)</option><option value="BE">Break Even</option></select></div>
+<div class="field"><label>Net PnL (USDT)</label><input id="tradePnl" type="number" step="0.01" placeholder="အခကြေးငွေပြီးနောက် PnL"></div>
+</div>
+<div class="field" style="margin-top:9px"><label>မှတ်ချက် / Setup အကြောင်းရင်း</label><input id="tradeNote" maxlength="500" placeholder="ဥပမာ: 1H bullish + 15M retest"></div>
+<div class="row" style="margin-top:10px"><button id="saveTrade">မှတ်တမ်းသိမ်းမည်</button><button id="clearTrades" class="danger">မှတ်တမ်းဖျက်မည်</button></div>
+<div class="grid">
+<div class="kpi"><small>Total Trades</small><strong id="tradeCount">0</strong></div><div class="kpi"><small>Win Rate</small><strong id="winRate">0%</strong></div><div class="kpi"><small>Net PnL</small><strong id="totalPnl">0 USDT</strong></div><div class="kpi"><small>Profit Factor</small><strong id="profitFactor">—</strong></div>
+<div class="kpi"><small>Average Win</small><strong id="avgWin">—</strong></div><div class="kpi"><small>Average Loss</small><strong id="avgLoss">—</strong></div><div class="kpi"><small>Expectancy / Trade</small><strong id="expectancy">—</strong></div><div class="kpi"><small>Max Drawdown (closed sequence)</small><strong id="drawdown">—</strong></div>
+</div>
+<div class="scroll" style="margin-top:10px"><table><thead><tr><th>Date</th><th>Result</th><th>Net PnL</th><th>Note</th></tr></thead><tbody id="tradeRows"><tr><td colspan="4">မှတ်တမ်းမရှိသေးပါ။</td></tr></tbody></table></div>
+<div class="row" style="margin-top:10px"><button id="exportBackup" class="secondary">Encrypted Backup Export</button><button id="importBackup" class="secondary">Encrypted Backup Import</button><input id="backupFile" type="file" accept="application/json,.json" hidden></div>
+<p class="note">Journal ကို AES-GCM ဖြင့် Encrypt လုပ်၍ ဒီ Browser Local Storage ထဲတွင် သိမ်းသည်။ Backup သည်လည်း encrypted payload ဖြစ်သည်။ Password မေ့ခြင်း သို့မဟုတ် browser data ရှင်းခြင်းကြောင့် backup မရှိပါက ပြန်မရနိုင်ပါ။</p>
+</section>
+<section class="card">
+<h2>၈။ Entry Checklist</h2>
+<ul id="checks"><li>Fresh data ရရှိပြီးနောက် ပြသမည်။</li></ul>
+<p class="note">1H trend + 15M entry ကိုက်ညီမှုတစ်ခုတည်းဖြင့် အမြတ်အာမမခံပါ။ Order မတင်မီ Chart, liquidity, funding, quantity, leverage, liquidation price ကို Binance ထဲတွင် စစ်ပါ။ Demo ဖြင့် အရင်စမ်းသပ်ပါ။</p>
+</section>
+<section class="card">
+<h2>၉။ Security & System Limitations</h2>
+<ul>
+<li>API Key/Secret မတောင်း၊ local file ထဲ မသိမ်း၊ Order endpoint မခေါ်ပါ။ Public market-data endpoints သာ သုံးသည်။</li>
+<li>Journal encryption သည် browser crypto API ကို အသုံးပြုသည်။ HTTPS/secure context လိုအပ်သည်။ Strong passphrase သုံးပါ။</li>
+<li>Encrypted Backup ကို သီးခြားလုံခြုံရာတွင် သိမ်းပါ။ Backup ထဲတွင် password မပါဝင်ပါ။</li>
+<li>Rule-based technical analysis ဖြစ်ပြီး LLM သို့မဟုတ် အမြတ်အာမခံ AI မဟုတ်ပါ။ Support/Resistance သည် simple recent range ဖြစ်သည်။</li>
+<li>24H Watch သည် browser tab အသက်ဝင်နေချိန်သာ တည်ငြိမ်စွာ လုပ်ဆောင်နိုင်သည်။ App/browser ပိတ်ခြင်း၊ Android sleep/battery optimization တို့တွင် အာမမခံနိုင်ပါ။</li>
+</ul>
+</section>
+</main></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const fmt=n=>Number.isFinite(n)?n.toLocaleString('en-US',{maximumFractionDigits:6}):'—';
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN;
+const PAIRS=['BTCUSDT','ETHUSDT','BNBUSDT','SOLUSDT','XRPUSDT','DOGEUSDT','ADAUSDT','LINKUSDT'];
+const API='https://fapi.binance.com';
+const STORE='futures_agent_v25_journal_cipher',META='futures_agent_v25_crypto_meta',WATCH='futures_agent_v25_watch';
+let cryptoKey=null,unlocked=false,setupMode=false,watchActive=false,watchUntil=0,watchTimer=null,retryTimer=null,retryDelay=5000,retryCount=0,lastAlertKey='',lastMarket=null,scanBusy=false;
+const enc=new TextEncoder(),dec=new TextDecoder();
+function ema(v,p){const k=2/(p+1),o=[v[0]];for(let i=1;i<v.length;i++)o.push(v[i]*k+o[i-1]*(1-k));return o}
+function rsi(v,p=14){if(v.length<p+1)return NaN;let g=0,l=0;for(let i=v.length-p;i<v.length;i++){const d=v[i]-v[i-1];if(d>0)g+=d;else l-=d}if(l===0)return 100;return 100-100/(1+g/l)}
+function macd(v){const a=ema(v,12),b=ema(v,26),m=a.map((x,i)=>x-b[i]),sig=ema(m,9);return {m:m.at(-1),s:sig.at(-1)}}
+function atr(k,p=14){const tr=[];for(let i=1;i<k.length;i++){const c=k[i],q=k[i-1];tr.push(Math.max(c.h-c.l,Math.abs(c.h-q.c),Math.abs(c.l-q.c)))}return avg(tr.slice(-p))}
+function indicators(k){const c=k.map(x=>x.c),e7=ema(c,7),e25=ema(c,25),e99=ema(c,99);return {c:c.at(-1),e7:e7.at(-1),e25:e25.at(-1),e99:e99.at(-1),rsi:rsi(c),macd:macd(c),atr:atr(k),vol:k.at(-1).v,volAvg:avg(k.slice(-21,-1).map(x=>x.v))}}
+function b64(u){let s='';u.forEach(x=>s+=String.fromCharCode(x));return btoa(s)}
+function unb64(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
+async function derive(pass,salt){const mat=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},mat,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function sealObject(obj,key=cryptoKey){const iv=crypto.getRandomValues(new Uint8Array(12)),plain=enc.encode(JSON.stringify(obj)),cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,plain);return {v:1,alg:'AES-GCM-256',iv:b64(iv),data:b64(new Uint8Array(cipher))}}
+async function openObject(box,key=cryptoKey){if(!box||box.v!==1||box.alg!=='AES-GCM-256')throw Error('Encrypted backup format မမှန်ပါ။');const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(box.iv)},key,unb64(box.data));return JSON.parse(dec.decode(plain))}
+async function readTrades(){const raw=localStorage.getItem(STORE);if(!raw)return [];const t=await openObject(JSON.parse(raw));if(!Array.isArray(t))throw Error('Journal format မမှန်ပါ။');return t}
+async function writeTrades(t){localStorage.setItem(STORE,JSON.stringify(await sealObject(t)))}
+function lockScreen(first){setupMode=first;unlocked=false;cryptoKey=null;$('appShell').hidden=true;$('lockScreen').hidden=false;$('confirmWrap').hidden=!first;$('pass1').value='';$('pass2').value='';$('lockIntro').textContent=first?'ပထမဆုံးအသုံးပြုခြင်းဖြစ်ပါက Password အသစ်သတ်မှတ်ပါ။ အနည်းဆုံး ၁၂ လုံး၊ စာလုံးအကြီး/အသေးနှင့် နံပါတ်/သင်္ကေတ ပါဝင်ရန် အကြံပြုသည်။':'သင့် Passphrase ဖြင့် App ကို Unlock လုပ်ပါ။';$('unlockBtn').textContent=first?'Create Secure Password':'Unlock App'}
+async function initLock(){if(!crypto?.subtle){$('lockMsg').textContent='Secure Encryption မရနိုင်ပါ။ HTTPS သို့မဟုတ် Secure Context ဖြင့်ဖွင့်ပါ။';$('unlockBtn').disabled=true;return}lockScreen(!localStorage.getItem(META))}
+$('unlockBtn').addEventListener('click',async()=>{const pass=$('pass1').value;if(pass.length<12){$('lockMsg').textContent='Passphrase အနည်းဆုံး ၁၂ လုံး ထည့်ပါ။';return}try{$('unlockBtn').disabled=true;if(setupMode){if(pass!==$('pass2').value)throw Error('Password နှစ်ခု မတူပါ။');const salt=crypto.getRandomValues(new Uint8Array(16));cryptoKey=await derive(pass,salt);const verifier=await sealObject({check:'FUTURES_AGENT_V25_PASSWORD_OK'});localStorage.setItem(META,JSON.stringify({v:1,salt:b64(salt),verifier}));await writeTrades([])}else{const m=JSON.parse(localStorage.getItem(META));if(m.v!==1)throw Error('Security metadata version မကိုက်ညီပါ။');cryptoKey=await derive(pass,unb64(m.salt));const v=await openObject(m.verifier);if(v.check!=='FUTURES_AGENT_V25_PASSWORD_OK')throw Error('Passphrase မမှန်ပါ။');await readTrades()}unlocked=true;$('lockScreen').hidden=true;$('appShell').hidden=false;$('status').textContent='Secure App ကို Unlock လုပ်ပြီးပါပြီ။ Live Data စစ်ဆေးရန် Analyze ကိုနှိပ်ပါ။';await renderJournal();restoreWatch();}catch(e){cryptoKey=null;$('lockMsg').textContent=e.message||'Unlock မအောင်မြင်ပါ။'}finally{$('unlockBtn').disabled=false}});
+$('lockBtn').addEventListener('click',()=>{stopWatch('App Lock လုပ်ထားသောကြောင့် Watch ရပ်ထားသည်။');lockScreen(false)});
+function health(conn,age,last,api){$('connHealth').textContent=conn;$('connHealth').className=conn==='ONLINE'?'good':'bad';$('dataAge').textContent=age;$('lastFetch').textContent=last;$('apiHealth').textContent=api;$('apiHealth').className=api==='VALID'?'good':'warn'}
+function invalidate(reason){lastMarket=null;$('direction').textContent=reason;$('direction').className='signal wait';$('summary').textContent='Live Data အသစ်မရမချင်း ယခင် Signal ကို အသုံးမပြုပါနှင့်။';['price','trend','setup','confidence','entry','sl','tp1','tp2','riskAmt','size','quantity','distance','costAllowance','support','resistance','funding','oi'].forEach(id=>$(id).textContent='—');$('indicators').innerHTML='<tr><td colspan="3">Fresh Data လိုအပ်သည်။</td></tr>';const c=$('chart').getContext('2d');c.clearRect(0,0,$('chart').width,$('chart').height);health(navigator.onLine?'ONLINE':'OFFLINE','STALE',$('lastFetch').textContent,'NOT VALID')}
+async function fetchJSON(path){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);try{const r=await fetch(API+path,{cache:'no-store',signal:controller.signal,headers:{Accept:'application/json'}});if(!r.ok)throw Error('Binance API HTTP '+r.status);const d=await r.json();if(d&&d.code)throw Error('Binance API: '+d.msg);return d}catch(e){if(e.name==='AbortError')throw Error('API timeout');throw e}finally{clearTimeout(timer)}}
+function parseKlines(raw){if(!Array.isArray(raw)||raw.length<120)throw Error('Kline data မလုံလောက်ပါ။');const now=Date.now();const k=raw.filter(x=>Array.isArray(x)&&Number(x[6])<now-1000).map(x=>({t:+x[0],closeTime:+x[6],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]}));if(k.length<110||k.some(x=>![x.o,x.h,x.l,x.c,x.v,x.closeTime].every(Number.isFinite)))throw Error('Kline data format မမှန်ပါ။');return k}
+async function getMarket(symbol){const paths=[`/fapi/v1/klines?symbol=${symbol}&interval=1h&limit=220`,`/fapi/v1/klines?symbol=${symbol}&interval=15m&limit=220`,`/fapi/v1/ticker/price?symbol=${symbol}`,`/fapi/v1/premiumIndex?symbol=${symbol}`,`/fapi/v1/ticker/bookTicker?symbol=${symbol}`,`/fapi/v1/openInterest?symbol=${symbol}`];const data=await Promise.all(paths.map(fetchJSON));const received=Date.now(),h1=parseKlines(data[0]),m15=parseKlines(data[1]);const last1=h1.at(-1),last15=m15.at(-1);const age1=received-last1.closeTime,age15=received-last15.closeTime;if(age1>2*60*60*1000+5000||age15>30*60*1000+5000)throw Error('Closed candle timestamp ဟောင်းနေသည်။');const price=+data[2].price,mark=+data[3].markPrice,bid=+data[4].bidPrice,ask=+data[4].askPrice,oi=+data[5].openInterest,funding=+data[3].lastFundingRate;if(![price,mark,bid,ask].every(Number.isFinite)||price<=0||bid<=0||ask<bid)throw Error('Ticker / Mark / Order Book data မမှန်ပါ။');const spread=(ask-bid)/((ask+bid)/2)*100,markDiff=Math.abs(price-mark)/mark*100;if(spread>0.15||markDiff>0.5)throw Error('Spread သို့မဟုတ် Mark-price deviation များလွန်းသည်။');return {symbol,h1,m15,price,mark,bid,ask,spread,markDiff,oi,funding,received,age1,age15}}
+function evaluate(d){const a=indicators(d.h1),b=indicators(d.m15);const bull=a.e7>a.e25&&a.e25>a.e99&&a.c>a.e99,bear=a.e7<a.e25&&a.e25<a.e99&&a.c<a.e99;const long=b.e7>b.e25&&b.c>b.e25&&b.rsi>=50&&b.rsi<=70&&b.macd.m>b.macd.s,short=b.e7<b.e25&&b.e25<b.e99&&b.c<b.e25&&b.rsi>=30&&b.rsi<=50&&b.macd.m<b.macd.s;const vol=b.vol>b.volAvg;let dir='WAIT',why='1H Trend နှင့် 15M Entry Confirmation အားလုံး မကိုက်ညီသေးပါ။';if(bull&&long&&vol){dir='LONG';why='1H Bullish alignment + 15M EMA/RSI/MACD/Volume အတည်ပြုချက် ရရှိသည်။'}if(bear&&short&&vol){dir='SHORT';why='1H Bearish alignment + 15M EMA/RSI/MACD/Volume အတည်ပြုချက် ရရှိသည်။'}return {a,b,bull,bear,long,short,vol,dir,why}}
+function draw(k){const c=$('chart'),ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);const a=k.slice(-65),lo=Math.min(...a.map(x=>x.l)),hi=Math.max(...a.map(x=>x.h)),pad=18,scale=(h-2*pad)/(hi-lo||1),cw=(w-2*pad)/a.length;ctx.strokeStyle='#26364d';for(let j=1;j<4;j++){let y=pad+j*(h-2*pad)/4;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}a.forEach((x,i)=>{let xx=pad+i*cw+cw/2,yo=pad+(hi-x.o)*scale,yc=pad+(hi-x.c)*scale,yh=pad+(hi-x.h)*scale,yl=pad+(hi-x.l)*scale;ctx.strokeStyle=x.c>=x.o?'#24c78a':'#ff647c';ctx.fillStyle=ctx.strokeStyle;ctx.beginPath();ctx.moveTo(xx,yh);ctx.lineTo(xx,yl);ctx.stroke();ctx.fillRect(xx-cw*.28,Math.min(yo,yc),Math.max(2,cw*.56),Math.max(1,Math.abs(yc-yo)))})}
+function showAnalysis(d,e){const {a,b,dir,why,bull,bear,long,short,vol}=e;const riskPct=Math.min(.5,Math.max(.1,Number($('risk').value)||.5));$('risk').value=riskPct;const bal=Number($('balance').value),fees=Number($('fees').value),slip=Number($('slippage').value);if(!Number.isFinite(bal)||bal<=0||![fees,slip].every(Number.isFinite)||fees<0||slip<0||fees>1||slip>1)throw Error('Balance / fee / slippage input မမှန်ပါ။');const riskBudget=bal*riskPct/100;let dist=NaN,sl=NaN,tp1=NaN,tp2=NaN,qty=NaN,notional=NaN,cost=NaN;if(dir!=='WAIT'){dist=Math.max(b.atr*1.5,d.price*.001);const costRate=(fees+slip)/100;qty=riskBudget/(dist+d.price*costRate);notional=qty*d.price;cost=notional*costRate;sl=dir==='LONG'?d.price-dist:d.price+dist;tp1=dir==='LONG'?d.price+dist:d.price-dist;tp2=dir==='LONG'?d.price+2*dist:d.price-2*dist}
+$('direction').textContent=dir==='WAIT'?'WAIT — NO TRADE':dir+' SETUP';$('direction').className='signal '+(dir==='LONG'?'long':dir==='SHORT'?'short':'wait');$('summary').textContent=why+' Signal သည် rule-based setup ဖြစ်ပြီး အမြတ်အာမခံချက်မဟုတ်ပါ။';$('price').textContent=fmt(d.price);$('trend').textContent=bull?'BULLISH':bear?'BEARISH':'MIXED';$('setup').textContent=long?'LONG trigger':short?'SHORT trigger':'No trigger';$('confidence').textContent=(Number(bull||bear)+Number(long||short)+Number(vol))+'/3 core checks';$('entry').textContent=dir==='WAIT'?'—':fmt(d.price);$('sl').textContent=fmt(sl);$('tp1').textContent=fmt(tp1);$('tp2').textContent=fmt(tp2);$('riskAmt').textContent=fmt(riskBudget)+' USDT';$('size').textContent=fmt(notional)+' USDT';$('quantity').textContent=fmt(qty);$('distance').textContent=fmt(dist);$('costAllowance').textContent=fmt(cost)+' USDT est.';
+$('indicators').innerHTML=`<tr><td>EMA 7/25/99</td><td>${a.e7>a.e25&&a.e25>a.e99?'Bullish':a.e7<a.e25&&a.e25<a.e99?'Bearish':'Mixed'}</td><td>${b.e7>b.e25&&b.e25>b.e99?'Bullish':b.e7<b.e25&&b.e25<b.e99?'Bearish':'Mixed'}</td></tr><tr><td>RSI (14)</td><td>${fmt(a.rsi)}</td><td>${fmt(b.rsi)}</td></tr><tr><td>MACD</td><td>${a.macd.m>a.macd.s?'Bullish':'Bearish'}</td><td>${b.macd.m>b.macd.s?'Bullish':'Bearish'}</td></tr><tr><td>ATR (14)</td><td>${fmt(a.atr)}</td><td>${fmt(b.atr)}</td></tr><tr><td>Volume vs 20 avg</td><td>${a.vol>a.volAvg?'Above':'Below'}</td><td>${vol?'Above':'Below'}</td></tr>`;
+const recent=d.m15.slice(-60),sup=Math.min(...recent.map(x=>x.l)),res=Math.max(...recent.map(x=>x.h));$('support').textContent=fmt(sup);$('resistance').textContent=fmt(res);$('funding').textContent=Number.isFinite(d.funding)?(d.funding*100).toFixed(4)+'%':'Unavailable';$('oi').textContent=Number.isFinite(d.oi)?fmt(d.oi):'Unavailable';$('srNote').textContent=`60 closed 15M candles range: ${fmt(sup)} – ${fmt(res)}. ဤသည် recent range ဖြစ်ပြီး swing point algorithm မဟုတ်ပါ။ Spread ${d.spread.toFixed(4)}% · Mark deviation ${d.markDiff.toFixed(4)}%.`;
+$('checks').innerHTML=['1H EMA 7/25/99 trend ကိုစစ်ပြီးပြီ။','15M candle ပိတ်ပြီးမှ EMA/RSI/MACD ကိုစစ်ထားသည်။','Volume သည် ယခင် closed 20-candle average ထက်မြင့်ရမည်။','Support/Resistance သည် recent 60-candle range သာဖြစ်သည်။','Spread နှင့် Mark-price deviation ကို စစ်ထားသည်။','Binance order preview တွင် quantity precision, leverage, liquidation, fees/funding ကို ထပ်စစ်ပါ။'].map(x=>'<li>'+x+'</li>').join('');
+draw(d.m15);health('ONLINE',Math.round(Math.max(d.age1,d.age15)/1000)+' sec',new Date(d.received).toLocaleTimeString(),'VALID');lastMarket={d,e};return {sl,tp2,qty}}
+async function analyze(){if(!unlocked||$('analyze').disabled)return;$('analyze').disabled=true;$('status').textContent='Binance Futures Live Data ရယူပြီး စစ်ဆေးနေသည်…';invalidate('WAIT — DATA VALIDATING');try{if(!navigator.onLine)throw Error('Internet မရှိပါ။');const d=await getMarket($('symbol').value),e=evaluate(d);const result=showAnalysis(d,e);$('status').textContent='Live Data VALID · Analysis ပြီးပါပြီ · Manual Execution Only';if(watchActive&&e.dir!=='WAIT')notifySignal(d,e,result);else if(e.dir==='WAIT')lastAlertKey='';return {d,e}}catch(err){invalidate(navigator.onLine?'WAIT — DATA ERROR':'WAIT — CONNECTION LOST');$('status').textContent='Data မအောင်မြင်ပါ: '+err.message+' · ယခင် Signal ကို မသုံးပါနှင့်။';health(navigator.onLine?'ONLINE':'OFFLINE','STALE',$('lastFetch').textContent,'INVALID');throw err}finally{$('analyze').disabled=false}}
+$('analyze').addEventListener('click',()=>analyze().catch(()=>{}));$('refresh').addEventListener('click',()=>analyze().catch(()=>{}));
+async function scan(){if(scanBusy)return;scanBusy=true;$('scanBtn').disabled=true;$('scanStatus').textContent='Scanning…';const rows=[];for(const sym of PAIRS){try{const d=await getMarket(sym),e=evaluate(d);rows.push({sym,trend:e.bull?'Bullish':e.bear?'Bearish':'Mixed',setup:e.long?'Long trigger':e.short?'Short trigger':'No trigger',dir:e.dir,age:'Fresh'});}catch(err){rows.push({sym,trend:'—',setup:'—',dir:'ERROR',age:'Invalid'});} $('scanRows').innerHTML=rows.map(x=>`<tr><td>${x.sym}</td><td>${x.trend}</td><td>${x.setup}</td><td class="${x.dir==='LONG'?'good':x.dir==='SHORT'?'bad':'warn'}">${x.dir}</td><td>${x.age}</td></tr>`).join('');$('scanStatus').textContent=`${rows.length}/${PAIRS.length} pairs checked`;await new Promise(r=>setTimeout(r,180));}scanBusy=false;$('scanBtn').disabled=false;$('scanStatus').textContent='Scan ပြီးပါပြီ · '+new Date().toLocaleTimeString()}
+$('scanBtn').addEventListener('click',()=>scan().catch(e=>{$('scanStatus').textContent='Scan Error: '+e.message;scanBusy=false;$('scanBtn').disabled=false}));
+async function renderJournal(){if(!unlocked)return;try{const t=await readTrades(),wins=t.filter(x=>x.result==='Win'&&x.pnl>0),losses=t.filter(x=>x.result==='Loss'&&x.pnl<0),net=t.reduce((a,x)=>a+(Number(x.pnl)||0),0),grossWin=wins.reduce((a,x)=>a+x.pnl,0),grossLoss=Math.abs(losses.reduce((a,x)=>a+x.pnl,0));let equity=0,peak=0,maxDD=0;for(const x of t){equity+=Number(x.pnl)||0;peak=Math.max(peak,equity);maxDD=Math.max(maxDD,peak-equity)}$('tradeCount').textContent=t.length;$('winRate').textContent=(t.length?wins.length/t.length*100:0).toFixed(1)+'%';$('totalPnl').textContent=fmt(net)+' USDT';$('profitFactor').textContent=grossLoss?fmt(grossWin/grossLoss):grossWin?'∞':'—';$('avgWin').textContent=wins.length?fmt(grossWin/wins.length):'—';$('avgLoss').textContent=losses.length?fmt(grossLoss/losses.length):'—';$('expectancy').textContent=t.length?fmt(net/t.length)+' USDT':'—';$('drawdown').textContent=fmt(maxDD)+' USDT';$('tradeRows').innerHTML=t.length?t.slice().reverse().map(x=>`<tr><td>${escapeHtml(x.date)}</td><td>${escapeHtml(x.result)}</td><td>${fmt(Number(x.pnl))}</td><td>${escapeHtml(x.note||'')}</td></tr>`).join(''):'<tr><td colspan="4">မှတ်တမ်းမရှိသေးပါ။</td></tr>'}catch(e){$('status').textContent='Journal error: '+e.message}}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('saveTrade').addEventListener('click',async()=>{const pnl=Number($('tradePnl').value);if($('tradePnl').value===''||!Number.isFinite(pnl)){alert('Net PnL ကို မှန်ကန်သော နံပါတ်ဖြင့် ဖြည့်ပါ။');return}try{const t=await readTrades();t.push({date:new Date().toISOString(),result:$('tradeResult').value,pnl,note:$('tradeNote').value.slice(0,500)});await writeTrades(t);$('tradePnl').value='';$('tradeNote').value='';await renderJournal()}catch(e){alert(e.message)}});
+$('clearTrades').addEventListener('click',async()=>{if(confirm('Encrypted Journal မှတ်တမ်းအားလုံး ဖျက်မလား?')){await writeTrades([]);await renderJournal()}});
+$('exportBackup').addEventListener('click',async()=>{try{const box=JSON.stringify({product:'FuturesAgentV25EncryptedBackup',payload:JSON.parse(localStorage.getItem(STORE)||'null')});const blob=new Blob([box],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='FuturesAgent_V25_EncryptedBackup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('status').textContent='Encrypted Backup export ပြီးပါပြီ။'}catch(e){$('status').textContent='Backup error: '+e.message}});
+$('importBackup').addEventListener('click',()=>$('backupFile').click());
+$('backupFile').addEventListener('change',async ev=>{const f=ev.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(o.product!=='FuturesAgentV25EncryptedBackup')throw Error('Backup file မမှန်ပါ။');const arr=await openObject(o.payload);if(!Array.isArray(arr))throw Error('Backup journal data မမှန်ပါ။');if(!confirm('လက်ရှိ Journal ကို Backup ထဲက မှတ်တမ်းဖြင့် အစားထိုးမလား?'))return;localStorage.setItem(STORE,JSON.stringify(o.payload));await renderJournal();$('status').textContent='Encrypted Backup Import ပြီးပါပြီ။'}catch(e){alert('Import မအောင်မြင်ပါ: '+e.message)}finally{ev.target.value=''}});
+function saveWatch(){if(watchActive)localStorage.setItem(WATCH,JSON.stringify({until:watchUntil,symbol:$('symbol').value,risk:$('risk').value,balance:$('balance').value,fees:$('fees').value,slippage:$('slippage').value}));else localStorage.removeItem(WATCH)}
+function restoreWatch(){try{const x=JSON.parse(localStorage.getItem(WATCH)||'null');if(!x||!Number.isFinite(+x.until)||+x.until<=Date.now()){localStorage.removeItem(WATCH);return}watchUntil=+x.until;if(PAIRS.includes(x.symbol))$('symbol').value=x.symbol;for(const id of ['risk','balance','fees','slippage'])if(x[id]!==undefined)$(id).value=x[id];watchActive=true;$('watchBtn').textContent='■ Watch ရပ်ရန်';$('watchStatus').textContent='ယခင် Watch Session ကို ပြန်တွေ့ပါပြီ။ Fresh Data အတည်ပြုပြီးမှ ပြန်စမည်။';startWatch()}catch{localStorage.removeItem(WATCH)}}
+async function notifySignal(d,e,r){const key=d.symbol+'|'+e.dir+'|'+d.m15.at(-1).closeTime;if(key===lastAlertKey)return;lastAlertKey=key;const title='Futures Agent: '+e.dir,body=`${d.symbol} · Entry ${fmt(d.price)} · SL ${fmt(r.sl)} · TP2 ${fmt(r.tp2)} · Manual confirmation required`;if('Notification'in window&&Notification.permission==='granted'){try{new Notification(title,{body,tag:'agent-'+d.symbol,renotify:false})}catch{}}if(navigator.vibrate)navigator.vibrate([200,100,200]);$('watchStatus').textContent='🔔 '+title+' · '+body}
+async function watchTick(){if(!watchActive||!unlocked)return;if(Date.now()>=watchUntil){stopWatch('24H Session သက်တမ်းကုန်ပါပြီ။');return}if(!navigator.onLine){invalidate('WAIT — CONNECTION LOST');$('watchStatus').textContent='Connection Lost · Data ဟောင်းကို မသုံးပါ။';return}try{await analyze();retryDelay=5000;retryCount=0;$('watchStatus').textContent='LIVE · 24H Watch · '+Math.ceil((watchUntil-Date.now())/60000)+' မိနစ်ကျန် · နောက်စစ်ဆေးမှု 30 sec'}catch{scheduleRetry()}}
+function scheduleRetry(){if(!watchActive||!unlocked||!navigator.onLine)return;if(retryTimer)clearTimeout(retryTimer);retryCount++;const wait=retryDelay;$('watchStatus').textContent='RECONNECTING · Attempt '+retryCount+' · '+Math.ceil(wait/1000)+' sec';retryTimer=setTimeout(async()=>{if(!watchActive||!unlocked)return;try{await analyze();retryDelay=5000;retryCount=0}catch{scheduleRetry()}},wait)}
+function startWatch(){if(watchTimer)clearInterval(watchTimer);if(retryTimer)clearTimeout(retryTimer);retryDelay=5000;retryCount=0;watchTick();watchTimer=setInterval(()=>{if(!retryTimer)watchTick()},30000)}
+function stopWatch(msg='24H Watch ရပ်လိုက်သည်။'){watchActive=false;if(watchTimer)clearInterval(watchTimer);if(retryTimer)clearTimeout(retryTimer);watchTimer=retryTimer=null;saveWatch();$('watchBtn').textContent='▶ 24H Watch စတင်';$('watchStatus').textContent=msg}
+$('watchBtn').addEventListener('click',async()=>{if(watchActive){stopWatch();return}if(!unlocked)return;if('Notification'in window&&Notification.permission==='default'){try{await Notification.requestPermission()}catch{}}watchActive=true;watchUntil=Date.now()+86400000;lastAlertKey='';saveWatch();$('watchBtn').textContent='■ Watch ရပ်ရန်';startWatch()});
+window.addEventListener('offline',()=>{if(unlocked){invalidate('WAIT — CONNECTION LOST');health('OFFLINE','STALE',$('lastFetch').textContent,'NOT VALID');$('status').textContent='Internet ပြတ်သွားသည်။ Live signal မရှိပါ။'}});
+window.addEventListener('online',()=>{if(unlocked){invalidate('WAIT — RECONNECTING');$('status').textContent='Internet ပြန်ရပါပြီ။ Live Data အသစ်ရယူနေသည်။';if(watchActive){if(retryTimer)clearTimeout(retryTimer);retryTimer=null;watchTick()} }});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&unlocked&&watchActive){if(Date.now()>=watchUntil)stopWatch('Watch Session သက်တမ်းကုန်ပါပြီ။');else{invalidate('WAIT — FRESH DATA REQUIRED');watchTick()}}});
+$('symbol').addEventListener('change',()=>{invalidate('WAIT — PAIR CHANGED · ANALYZE AGAIN');saveWatch()});
+setInterval(()=>{if(unlocked&&lastMarket){const age=Math.round((Date.now()-lastMarket.d.received)/1000);if(age>90){invalidate('WAIT — DATA STALE');health(navigator.onLine?'ONLINE':'OFFLINE',age+' sec',$('lastFetch').textContent,'STALE')}}},15000);
+health(navigator.onLine?'ONLINE':'OFFLINE','—','—','NOT CHECKED');initLock();
+</script>
+</body></html>
